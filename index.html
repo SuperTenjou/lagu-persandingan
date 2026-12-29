@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lagu Persandingan · Salhasrah & Shazmier</title>
+<meta name="theme-color" content="#FDFFFC">
+<style>
+/*
+  Design reasons (antislop R-31). Day two: Majlis Bertaut Kasih (persandingan).
+  - Direction: same invitation art and type as the akad page, so both days read as one family set;
+    the colours change to this day's theme from the atur cara: Pihak P hijau, Pihak L biru muda.
+  - Green #2E6B4E (6.3:1 with white) is the one accent: next button, current cue, progress.
+    Light blue #5E8DAE is lines only (3.5:1, never text); pale blue #EAF3F8 for quiet surfaces.
+  - Ink #2A2421 marks silent cues (selawat manual, doa, ucapan).
+  - Type, layout, motion and light theme: unchanged from the akad page, for the same reasons.
+  - Cue numbers start at 0 so they match the senarai.js file prefixes.
+*/
+@font-face{font-family:"Cinzel";src:url(aset/cinzel-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Cinzel";src:url(aset/cinzel-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(aset/cormorant-garamond-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(aset/cormorant-garamond-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(aset/cormorant-garamond-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Great Vibes";src:url(aset/great-vibes-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{
+  --paper:#FDFFFC; --cream:#EAF3F8; --surface:#FFFFFF; --ink:#2A2421; --muted:#6B6A62;
+  --gold:#5E8DAE; --gold-soft:rgba(94,141,174,.38);
+  --rose:#2E6B4E; --rose-press:#24573F; --rose-soft:#E3F0E8; --rose-ink:#1F4A36;
+  --silent:#2A2421; --ok:#3F6B33; --warn:#8A5300; --err:#B3261E;
+  --r:8px; --r-lg:12px;
+  --serif:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --caps:"Cinzel","Trajan Pro",Georgia,serif;
+  --script:"Great Vibes","Snell Roundhand",cursive;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:500 18px/1.45 var(--serif)}
+button,summary,label[for],select,input[type=range]{cursor:pointer}
+button:disabled{cursor:not-allowed}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-60px;background:var(--surface);padding:8px 12px;border-radius:var(--r);z-index:50}
+.skip:focus{top:12px}
+
+/* garlands at the window edges (decoration only) */
+.garland{position:fixed;top:4vh;height:92vh;width:auto;pointer-events:none;z-index:0;display:none}
+.garland.l{left:0} .garland.r{right:0}
+@media (min-width:1300px){ .garland{display:block} }
+
+.page{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:0 20px}
+
+/* header: the invitation card */
+.card-head{text-align:center;padding-bottom:16px}
+.crown{display:block;width:auto;max-width:100%;height:clamp(64px,11vw,104px);margin:0 auto 6px;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent);
+          mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent)}
+.kicker{font:500 15px/1.3 var(--caps);letter-spacing:.06em;margin:0}
+.names{margin:4px 0 0;font:500 clamp(28px,3.4vw,40px)/1.15 var(--caps);letter-spacing:.02em}
+.names .dan{display:inline-block;font:400 clamp(26px,3vw,34px)/1 var(--script);letter-spacing:0;margin:0 12px;vertical-align:-2px}
+.dateline{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0 0;font:700 15px/1.2 var(--caps);letter-spacing:.04em}
+.dateline::before,.dateline::after{content:"";height:1px;width:min(120px,18vw);background:var(--gold)}
+.chip{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font:600 16px/1 var(--serif);
+  padding:9px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--gold-soft);text-decoration:none;color:var(--ink);min-height:40px}
+.chip[hidden]{display:none}
+.chip.ok{color:var(--ok)} .chip.warn{color:var(--warn)}
+.chip:hover{border-color:var(--gold)}
+
+.app{display:grid;grid-template-columns:300px 1fr;border-top:1px solid var(--gold-soft)}
+
+/* the programme */
+.side{padding:22px 22px 32px 0;border-right:1px solid var(--gold-soft)}
+.side h2,section.block h2{font:700 15px/1.3 var(--caps);letter-spacing:.04em;margin:0 0 10px}
+.side h2{padding-left:10px}
+.cues{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.cue{width:100%;display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:start;text-align:left;
+  background:none;border:0;border-radius:var(--r);padding:8px 10px;min-height:52px}
+.cue:hover{background:var(--cream)}
+.cue:active{background:#DCEAF3}
+.cue .n{font:700 17px/1.5 var(--caps);color:var(--muted)}
+.cue .t{font-weight:700;font-size:19px;line-height:1.25;display:block}
+.cue .m{font-size:16px;color:var(--muted);display:block}
+.cue .m.bad{color:var(--err)}
+.cue .ico{width:16px;height:16px;margin-top:5px;fill:currentColor;color:var(--muted)}
+.cue.is-current{background:var(--rose);color:#fff}
+.cue.is-current .n,.cue.is-current .m,.cue.is-current .ico{color:#fff}
+.cue.is-current .m.bad{color:#fff;text-decoration:underline}
+.cue.is-current.silent{background:var(--silent)}
+.cue.is-next{box-shadow:inset 0 0 0 2px var(--rose)}
+.cue.is-next.silent{box-shadow:inset 0 0 0 2px var(--silent)}
+
+/* the console */
+main{padding:22px 0 40px 32px;min-width:0}
+.status-line{font-size:16px;color:var(--muted);margin:0 0 2px}
+.now-title{font:700 clamp(24px,2.8vw,32px)/1.2 var(--serif);margin:0}
+.now-title .num{font-family:var(--caps);font-weight:700;color:var(--rose);margin-right:6px}
+.now-song{font-size:20px;margin:2px 0 0}
+.now-song.bad{color:var(--err)}
+
+.stage{position:relative;margin-top:16px;background:#000;border-radius:var(--r);overflow:hidden;aspect-ratio:16/9;
+  width:min(100%, calc(26vh * 16 / 9))}
+.stage[hidden]{display:none}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage:fullscreen{width:100%;border-radius:0}
+.fs{position:absolute;z-index:2;right:8px;bottom:8px;display:inline-flex;align-items:center;gap:6px;font:600 15px var(--serif);
+  background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:var(--r);padding:8px 12px;min-height:44px}
+.fs:hover{background:rgba(0,0,0,.8)}
+.fs svg{width:14px;height:14px;fill:#fff}
+
+.silent-note{margin-top:14px;display:flex;gap:12px;align-items:flex-start;background:var(--cream);border-radius:var(--r);padding:14px 16px}
+.silent-note[hidden]{display:none}
+.silent-note svg{width:22px;height:22px;flex:none;fill:var(--silent);margin-top:3px}
+
+.progress{margin-top:16px;height:3px;background:var(--gold-soft);border-radius:2px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--rose)}
+.times{display:flex;justify-content:space-between;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:4px}
+
+.transport{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.tbtn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:var(--r);
+  background:var(--surface);border:1px solid var(--gold-soft);font-weight:700;font-size:17px}
+.tbtn svg{width:17px;height:17px;fill:currentColor}
+.tbtn:hover{border-color:var(--gold)}
+.tbtn:active{background:var(--cream)}
+.tbtn:disabled{opacity:.45}
+.tbtn.play{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tbtn.play:hover{background:#000}
+.vol{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:16px;color:var(--muted)}
+.vol input{width:130px;accent-color:var(--rose);min-height:44px}
+
+/* the one focal point */
+.next{margin-top:22px;width:100%;display:flex;align-items:center;gap:16px;text-align:left;border:0;border-radius:var(--r-lg);
+  padding:16px 22px;min-height:88px;background:var(--rose);color:#fff}
+.next:hover{background:var(--rose-press)}
+.next:active{transform:translateY(1px)}
+.next.silent{background:var(--silent)} .next.silent:hover{background:#000}
+.next:disabled{background:var(--cream);color:var(--muted);transform:none}
+.next .k{font:700 13px/1.3 var(--caps);letter-spacing:.05em;display:block;opacity:.92}
+.next .t{font:700 clamp(21px,2.4vw,25px)/1.2 var(--serif);display:block;margin-top:2px}
+.next .w{font-size:17px;display:block;margin-top:2px;opacity:.95}
+.next svg{width:30px;height:30px;fill:currentColor;flex:none;margin-left:auto}
+.next:disabled svg{display:none}
+
+section.block{margin-top:30px}
+.songs{list-style:none;margin:0;padding:0;border-top:1px solid var(--gold-soft)}
+.songs li{border-bottom:1px solid var(--gold-soft)}
+.song{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:none;border:0;padding:10px 6px;min-height:50px;font-size:19px}
+.song:hover{background:var(--cream)}
+.song .i{width:22px;color:var(--muted);font:700 15px var(--caps)}
+.song .i svg{width:16px;height:16px;fill:var(--rose)}
+.song.is-playing{color:var(--rose-ink);font-weight:700}
+.songs .missing{padding:10px 6px;color:var(--err);font-size:17px}
+.songs .empty{padding:12px 6px;color:var(--muted);font-size:17px}
+
+.save{background:var(--cream);border-radius:var(--r);padding:16px 18px}
+.save p{margin:0 0 12px;color:var(--muted)}
+.save .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.save .msg{font-size:17px}
+.save .msg.ok{color:var(--ok);font-weight:700} .save .msg.err{color:var(--err)}
+.pbtn{min-height:46px;padding:0 18px;border-radius:var(--r);border:0;background:var(--rose);color:#fff;font-weight:700;font-size:17px}
+.pbtn:hover{background:var(--rose-press)}
+.pbtn:disabled{background:#DCEAF3;color:var(--muted)}
+.sbtn{min-height:46px;padding:0 16px;border-radius:var(--r);border:1px solid var(--gold-soft);background:var(--surface);font-weight:700;font-size:17px}
+.sbtn:hover{border-color:var(--gold)}
+.bar{flex-basis:100%;height:3px;background:var(--gold-soft);border-radius:2px;overflow:hidden}
+.bar[hidden]{display:none}
+.bar i{display:block;height:100%;width:0;background:var(--ok)}
+
+details.backup{margin-top:18px;font-size:17px}
+details.backup summary{color:var(--muted);min-height:44px;display:flex;align-items:center}
+details.backup summary:hover{color:var(--ink)}
+details.backup .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.unmatched{color:var(--warn);margin-top:8px}
+.unmatched code{background:var(--cream);padding:1px 5px;border-radius:4px;font-size:15px}
+.keys{font-size:15px;color:var(--muted);margin-top:22px}
+kbd{font:600 14px var(--serif);background:var(--surface);border:1px solid var(--gold-soft);border-bottom-width:2px;border-radius:4px;padding:0 6px}
+
+@media (max-width:1000px){ .app{grid-template-columns:260px 1fr} main{padding-left:24px} }
+/* phone: programme below, next button docked to the bottom edge */
+@media (max-width:760px){
+  .page{padding:0 14px}
+  .names .dan{display:block;margin:2px 0}
+  .app{display:flex;flex-direction:column}
+  main{order:1;padding:18px 0 150px}
+  .side{order:2;border-right:0;border-top:1px solid var(--gold-soft);padding:20px 0 150px}
+  .next-wrap{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:10px 12px;
+    padding-bottom:max(10px,env(safe-area-inset-bottom));background:rgba(253,255,252,.97);border-top:1px solid var(--gold-soft)}
+  .next{margin-top:0;min-height:76px;padding:12px 16px}
+  .transport{display:grid;grid-template-columns:repeat(3,1fr)}
+  .tbtn{justify-content:center;padding:0 6px;gap:6px;font-size:16px;white-space:nowrap}
+  .vol{margin-left:0;grid-column:1 / -1}
+  .vol input{flex:1}
+  .stage{width:100%}
+  .keys{display:none}
+}
+@media (prefers-reduced-motion:reduce){ .next:active{transform:none} }
+</style>
+</head>
+<body>
+<a class="skip" href="#utama">Terus ke kawalan lagu</a>
+
+<img class="garland l" src="aset/bunga-kiri.webp" width="210" height="1040" alt="" aria-hidden="true">
+<img class="garland r" src="aset/bunga-kanan.webp" width="210" height="1040" alt="" aria-hidden="true">
+
+<div class="page">
+<header class="card-head">
+  <img class="crown" src="aset/bunga-atas.webp" width="902" height="150" alt="" fetchpriority="high">
+  <p class="kicker">Majlis Bertaut Kasih</p>
+  <h1 class="names">Salhasrah <span class="dan">dan</span> Shazmier</h1>
+  <p class="dateline">Sabtu · 2 Januari 2027</p>
+  <a class="chip" id="offlineChip" href="#simpan" hidden></a>
+</header>
+
+<div class="app">
+  <aside class="side" aria-labelledby="atur-h">
+    <h2 id="atur-h">Aturcara Majlis</h2>
+    <ol class="cues" id="cues"></ol>
+  </aside>
+
+  <main id="utama">
+    <div aria-live="polite">
+      <p class="status-line" id="nowState">Memuatkan lagu…</p>
+      <p class="now-title" id="nowCue">Belum mula</p>
+      <p class="now-song" id="nowSong">Tekan butang hijau untuk mula.</p>
+    </div>
+
+    <div class="stage" id="stage" hidden>
+      <button class="fs" id="btnFs" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4v2H6v3H4zm11-5h4a1 1 0 0 1 1 1v4h-2V6h-3V4zM4 15h2v3h3v2H5a1 1 0 0 1-1-1v-4zm14 0h2v4a1 1 0 0 1-1 1h-4v-2h3v-3z"/></svg>
+        <span id="fsLabel">Skrin penuh</span>
+      </button>
+    </div>
+
+    <div class="silent-note" id="silentNote" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5.2v13.6a.8.8 0 0 1-1.33.6L5.9 16H3.5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h2.4l3.77-3.4a.8.8 0 0 1 1.33.6zM15.3 8.3l2.2 2.2 2.2-2.2 1.4 1.4-2.2 2.3 2.2 2.2-1.4 1.4-2.2-2.2-2.2 2.2-1.4-1.4 2.2-2.2-2.2-2.3z"/></svg>
+      <div id="silentText"></div>
+    </div>
+
+    <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+    <div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+
+    <div class="transport">
+      <button class="tbtn play" id="btnPause" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true" id="icoPause"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+        <span id="pauseLabel">Jeda</span>
+      </button>
+      <button class="tbtn" id="btnSkip" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.3v11.4a1 1 0 0 0 1.55.83L14.5 13v4.5h2.5v-11h-2.5V11L6.55 5.47A1 1 0 0 0 5 6.3z"/></svg>
+        Lagu lain
+      </button>
+      <button class="tbtn" id="btnSilent" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5.2v13.6a.8.8 0 0 1-1.33.6L5.9 16H3.5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h2.4l3.77-3.4a.8.8 0 0 1 1.33.6zM15.3 8.3l2.2 2.2 2.2-2.2 1.4 1.4-2.2 2.3 2.2 2.2-1.4 1.4-2.2-2.2-2.2 2.2-1.4-1.4 2.2-2.2-2.2-2.3z"/></svg>
+        Senyapkan
+      </button>
+      <label class="vol" for="vol">Kuat bunyi <input type="range" id="vol" min="0" max="100" value="100"></label>
+    </div>
+
+    <div class="next-wrap">
+      <button class="next" id="btnNext" type="button">
+        <span>
+          <span class="k" id="nextK"></span>
+          <span class="t" id="nextTitle"></span>
+          <span class="w" id="nextWhen"></span>
+        </span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+      </button>
+    </div>
+
+    <section class="block" aria-labelledby="songs-h">
+      <h2 id="songs-h">Lagu dalam acara ini</h2>
+      <ul class="songs" id="songList"></ul>
+    </section>
+
+    <section class="block" id="simpan" aria-labelledby="save-h" hidden>
+      <h2 id="save-h">Guna tanpa internet</h2>
+      <div class="save">
+        <p>Simpan semua lagu dalam peranti ini sekali, guna Wi-Fi yang laju, sebelum hari majlis. Selepas itu lagu boleh dimainkan walaupun internet terputus.</p>
+        <div class="row">
+          <button class="pbtn" id="btnSave" type="button">Simpan semua lagu</button>
+          <span class="msg" id="saveMsg"></span>
+          <div class="bar" id="saveBar" hidden><i id="saveProg"></i></div>
+        </div>
+      </div>
+    </section>
+
+    <details class="backup">
+      <summary>Lagu tidak keluar? Pilih fail sendiri</summary>
+      <p>Guna ini hanya jika senarai di sebelah menunjukkan fail tiada.</p>
+      <div class="row">
+        <button class="sbtn" id="pickFolder" type="button">Pilih folder lagu</button>
+        <button class="sbtn" id="pickFiles" type="button">Pilih fail lagu</button>
+      </div>
+      <div class="unmatched" id="unmatched" hidden></div>
+      <input type="file" id="inFolder" webkitdirectory directory multiple hidden>
+      <input type="file" id="inFiles" multiple accept="audio/*,video/*,.mp3,.mp4,.m4a,.aac,.wav,.ogg,.webm,.opus" hidden>
+    </details>
+
+    <p class="keys">Papan kekunci: <kbd>Space</kbd> jeda atau sambung, <kbd>Esc</kbd> keluar skrin penuh.</p>
+  </main>
+</div>
+</div>
+
+<script src="lagu/senarai.js"></script>
+<script>
+const CUES = [
+  { time:"8:30", title:"Ketibaan tetamu & jamuan", hint:"Lagu latar semasa tetamu datang dan makan.", expect:["Lagu latar pilihan sendiri"] },
+  { time:"11:00", title:"Perarakan: selawat manual", hint:"Tekan bila perarakan pengantin hendak mula. Muzik berhenti untuk selawat manual.", silent:true,
+    silentText:"Muzik dihentikan untuk selawat manual. Bila selawat manual habis, tekan butang hijau untuk lagu perarakan." },
+  { time:"", title:"Perarakan pengantin ke pelamin", hint:"Tekan sebaik sahaja selawat manual habis.", expect:["Selawat, Raqib","Anugerah Terindah, Black"] },
+  { time:"11:10", title:"Bacaan doa", hint:"Tekan bila pengantin sudah duduk di pelamin dan doa hendak dibaca. Muzik berhenti.", silent:true,
+    silentText:"Muzik dihentikan untuk bacaan doa. Bila doa selesai, tekan butang seterusnya (ucapan ibu bapa, juga tanpa muzik)." },
+  { time:"11:15", title:"Ucapan bapa & ibu, selawat manual", hint:"Tekan bila doa selesai. Kekal senyap untuk ucapan dan selawat manual.", silent:true,
+    silentText:"Kekal senyap semasa ucapan bapa dan ibu, dan selawat manual. Bila ibu bapa naik ke pelamin dan selawat manual habis, tekan butang hijau." },
+  { time:"", title:"Ibu bapa naik ke pelamin", hint:"Tekan bila selawat manual habis dan ibu bapa naik ke pelamin.", expect:["Selawat, Raqib"] },
+  { time:"11:20", title:"Bersanding & bergambar keluarga", hint:"Tekan bila sesi bergambar keluarga mula.", expect:["Kompang Dipalu","Joget Pengantin Baru","Gambus Jodoh","Selamat Pengantin Baru","Direnjis-renjis","Sudah Diinai-inaikan"] },
+  { time:"12:00", title:"Memotong pulut kuning", hint:"Tekan bila pengantin di meja pulut kuning.", expect:["Sepanjang Hidup, Maher Zain","Terima Kasih Cinta, Argan"] },
+  { time:"12:15", title:"Bergambar kawan-kawan & tetamu", hint:"Tekan bila sesi pulut kuning selesai. Guna lagu acara 6 jika tiada lagu sendiri.", expect:["Lagu pilihan"], fallback:6 },
+  { time:"1:00", title:"Makan beradab & bergambar hingga selesai", hint:"Tekan bila pengantin dijemput makan beradab. Lagu berulang hingga majlis selesai.", expect:["Lagu pilihan"], fallback:0 },
+];
+
+const MEDIA_RE = /\.(mp3|mp4|m4a|aac|wav|ogg|oga|webm|opus|mov)$/i;
+const FADE_OUT = 2500, FADE_IN = 800;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const songs = CUES.map(() => []);
+const missingNames = CUES.map(() => []);
+const seen = new Set();
+const unmatched = [];
+const state = { cue:null, idx:0, playing:false };
+let master = 1, source = 'none';
+
+/* ---------- song list ---------- */
+function cleanTitle(name){
+  return name.replace(/\.[^.]+$/,'').replace(/^\s*\d+(?:[a-z](?=[\s._-]))?[\s._)\-]*/i,'').replace(/_+/g,' ').trim() || name;
+}
+function addEntry(name, url, key){
+  if (!MEDIA_RE.test(name) || seen.has(key)) return null;
+  seen.add(key);
+  const m = name.match(/^\s*(\d+)(?!\d)/);
+  const n = m ? +m[1] : -1;
+  if (!CUES[n] || CUES[n].silent){ unmatched.push(name); return null; }
+  const s = { name, title:cleanTitle(name), url, cue:n };
+  songs[n].push(s);
+  return s;
+}
+function applyFallbacks(){
+  CUES.forEach((c,i) => {
+    if (c.fallback == null) return;
+    const own = songs[i].filter(s => s.cue === i);
+    songs[i].length = 0;
+    songs[i].push(...(own.length ? own : songs[c.fallback].filter(s => s.cue === c.fallback)));
+  });
+}
+const uniqueSongs = () => [...new Set(songs.flat())];
+function sortAll(){ songs.forEach(a => a.sort((x,y)=>x.name.localeCompare(y.name, undefined, {numeric:true, sensitivity:'base'}))); }
+function clearAll(){ songs.forEach(a=>a.length=0); missingNames.forEach(a=>a.length=0); seen.clear(); unmatched.length=0; }
+
+let probesLeft = 0;
+function loadAuto(){
+  const list = Array.isArray(window.SENARAI_LAGU) ? window.SENARAI_LAGU : [];
+  if (!list.length) return;
+  source = 'auto';
+  for (const raw of list){
+    const name = String(raw).trim();
+    const s = addEntry(name, 'lagu/' + encodeURIComponent(name), 'auto|' + name);
+    if (!s) continue;
+    probesLeft++;
+    const probe = document.createElement('video');
+    probe.preload = 'metadata'; probe.muted = true;
+    const done = () => { probe.removeAttribute('src'); probe.load(); if (--probesLeft === 0) { renderAll(); checkSaved(); } };
+    probe.onerror = () => {
+      const arr = songs[s.cue], k = arr.indexOf(s);
+      if (k >= 0 && source === 'auto'){ arr.splice(k,1); missingNames[s.cue].push(s.name); }
+      done();
+    };
+    probe.onloadedmetadata = done;
+    probe.src = s.url;
+  }
+  sortAll();
+}
+function addFiles(list){
+  if (source !== 'manual'){ clearAll(); source = 'manual'; }
+  for (const f of list) addEntry(f.name, URL.createObjectURL(f), f.name + '|' + f.size);
+  sortAll(); renderAll(); checkSaved();
+}
+$('pickFolder').onclick = () => $('inFolder').click();
+$('pickFiles').onclick  = () => $('inFiles').click();
+$('inFolder').onchange = e => { addFiles(e.target.files); e.target.value=''; };
+$('inFiles').onchange  = e => { addFiles(e.target.files); e.target.value=''; };
+
+/* ---------- playback: two players so one fades out while the next starts ---------- */
+function mkDeck(){
+  const el = document.createElement('video');
+  el.preload = 'auto'; el.playsInline = true; el.setAttribute('playsinline','');
+  el.style.display = 'none';
+  $('stage').appendChild(el);
+  const d = { el, level:0, fadeTok:0 };
+  el.addEventListener('loadedmetadata', () => { if (d === deck()) showStage(); });
+  el.addEventListener('ended', () => { if (d === deck() && state.playing) advance(false); });
+  el.addEventListener('error', () => {
+    if (d !== deck() || !el.getAttribute('src') || !state.playing) return;
+    const s = cur();
+    $('nowSong').textContent = 'Fail ini tidak dapat dimainkan: ' + (s ? s.name : '') + '. Lagu seterusnya akan dimainkan.';
+    $('nowSong').classList.add('bad');
+    setTimeout(() => { if (d === deck() && state.playing) advance(false); }, 2000);
+  });
+  return d;
+}
+const decks = [mkDeck(), mkDeck()];
+let active = 0;
+const deck = () => decks[active];
+const cur = () => state.cue == null ? null : songs[state.cue][state.idx];
+
+function apply(d){ d.el.volume = Math.max(0, Math.min(1, d.level * master)); }
+function fade(d, to, ms, done){
+  const tok = ++d.fadeTok, from = d.level, t0 = Date.now();
+  (function step(){
+    if (tok !== d.fadeTok) return;
+    const p = ms <= 0 ? 1 : Math.min(1, (Date.now() - t0) / ms);
+    d.level = from + (to - from) * p; apply(d);
+    if (p < 1) setTimeout(step, 30); else if (done) done();
+  })();
+}
+function fadeOutAndPause(d, ms){ if (d.el.paused){ d.fadeTok++; return; } fade(d, 0, ms, () => d.el.pause()); }
+function startSong(d, fadeMs){
+  const s = cur(); if (!s) return;
+  d.fadeTok++; d.level = 0; apply(d);
+  d.el.src = s.url; d.el.currentTime = 0;
+  d.el.play().then(() => fade(d, 1, fadeMs)).catch(() => {
+    state.playing = false; renderNow();
+    $('nowSong').textContent = 'Peranti ini menahan bunyi. Tekan Sambung sekali lagi.';
+  });
+  keepAwake();
+}
+function playCue(i, idx = 0){
+  if (i < 0 || i >= CUES.length) return;
+  fadeOutAndPause(deck(), FADE_OUT);
+  state.cue = i; state.idx = idx;
+  if (CUES[i].silent || !songs[i].length){ state.playing = false; }
+  else { active = 1 - active; state.playing = true; startSong(deck(), FADE_IN); }
+  renderAll();
+}
+function advance(manual){
+  const list = songs[state.cue] || [];
+  if (!list.length) return;
+  state.idx = (state.idx + 1) % list.length;
+  if (manual){ fadeOutAndPause(deck(), 1200); active = 1 - active; }
+  state.playing = true;
+  startSong(deck(), manual ? FADE_IN : 300);
+  renderNow();
+}
+function togglePause(){
+  const d = deck();
+  if (state.playing){ state.playing = false; fadeOutAndPause(d, 600); }
+  else if (cur()){
+    state.playing = true;
+    if (!d.el.getAttribute('src')) startSong(d, FADE_IN);
+    else d.el.play().then(() => fade(d, 1, 400)).catch(()=>{});
+    keepAwake();
+  }
+  renderNow();
+}
+function silence(){ state.playing = false; fadeOutAndPause(deck(), FADE_OUT); renderNow(); }
+
+$('btnPause').onclick  = () => togglePause();
+$('btnSkip').onclick   = () => { if (state.cue != null) advance(true); };
+$('btnSilent').onclick = () => silence();
+$('btnNext').onclick   = () => playCue(state.cue == null ? 0 : state.cue + 1);
+$('vol').oninput = e => { master = e.target.value / 100; decks.forEach(apply); };
+document.addEventListener('keydown', e => {
+  if (e.code !== 'Space') return;
+  const t = e.target;
+  if (t.closest && t.closest('button,input,summary,a,select,textarea')) return;  // let focused controls use Space themselves
+  e.preventDefault(); togglePause();
+});
+
+/* video box and full screen */
+function showStage(){
+  decks.forEach((d,i) => d.el.style.display = i === active ? 'block' : 'none');
+  const el = deck().el;
+  const has = state.cue != null && !CUES[state.cue].silent && el.getAttribute('src') && el.videoWidth > 0;
+  $('stage').hidden = !has;
+  if (!has && document.fullscreenElement === $('stage')) document.exitFullscreen().catch(()=>{});
+}
+$('btnFs').onclick = () => {
+  const st = $('stage');
+  if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  else if (st.requestFullscreen) st.requestFullscreen().catch(()=>{});
+  else if (deck().el.webkitEnterFullscreen) deck().el.webkitEnterFullscreen();
+};
+document.addEventListener('fullscreenchange', () => {
+  $('fsLabel').textContent = document.fullscreenElement ? 'Keluar skrin penuh' : 'Skrin penuh';
+});
+
+let wakeLock = null;
+async function keepAwake(){
+  try { if ('wakeLock' in navigator && !wakeLock){ wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } } catch(_){}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state.playing) keepAwake(); });
+
+/* ---------- rendering ---------- */
+const fmt = s => { if (!isFinite(s)) return '0:00'; s = Math.floor(s); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
+const ICON_SPEAKER = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5.2v13.6a.8.8 0 0 1-1.33.6L5.9 16H3.5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h2.4l3.77-3.4a.8.8 0 0 1 1.33.6zM14 8.2a5 5 0 0 1 0 7.6l-1.3-1.5a3 3 0 0 0 0-4.6zm2.6-2.9a9 9 0 0 1 0 13.4l-1.3-1.5a7 7 0 0 0 0-10.4z"/></svg>';
+const ICON_MUTE = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5.2v13.6a.8.8 0 0 1-1.33.6L5.9 16H3.5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h2.4l3.77-3.4a.8.8 0 0 1 1.33.6zM15.3 8.3l2.2 2.2 2.2-2.2 1.4 1.4-2.2 2.3 2.2 2.2-1.4 1.4-2.2-2.2-2.2 2.2-1.4-1.4 2.2-2.2-2.2-2.3z"/></svg>';
+const nextIndex = () => state.cue == null ? 0 : state.cue + 1;
+
+function cueMeta(i){
+  const c = CUES[i];
+  const parts = [];
+  if (c.time) parts.push(c.time);
+  if (c.silent) parts.push('Tiada lagu');
+  else if (probesLeft > 0) parts.push('Memuatkan…');
+  else if (missingNames[i].length) return { text:(c.time ? c.time + ' · ' : '') + missingNames[i].length + ' fail tiada', bad:true };
+  else if (!songs[i].length) return { text:(c.time ? c.time + ' · ' : '') + 'Belum ada lagu', bad:true };
+  else if (c.fallback != null && songs[i][0] && songs[i][0].cue !== i) parts.push('Lagu acara ' + c.fallback);
+  else parts.push(songs[i].length + ' lagu');
+  return { text:parts.join(' · '), bad:false };
+}
+
+function renderCues(){
+  const nx = nextIndex();
+  $('cues').innerHTML = CUES.map((c,i) => {
+    const m = cueMeta(i);
+    const cls = ['cue', c.silent ? 'silent' : '', i === state.cue ? 'is-current' : '', i === nx ? 'is-next' : ''].join(' ');
+    const icon = c.silent ? ICON_MUTE : (i === state.cue && state.playing ? ICON_SPEAKER : '<span></span>');
+    const label = i === state.cue ? ' (sedang berjalan)' : (i === nx ? ' (seterusnya)' : '');
+    return `<li><button type="button" class="${cls}" data-i="${i}" ${i === state.cue ? 'aria-current="step"' : ''}>
+      <span class="n">${i}</span>
+      <span><span class="t">${esc(c.title)}<span class="sr-only">${label}</span></span><span class="m ${m.bad ? 'bad' : ''}">${esc(m.text)}</span></span>
+      ${icon}</button></li>`;
+  }).join('');
+}
+$('cues').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) playCue(+b.dataset.i); });
+
+function renderSongList(){
+  const i = state.cue == null ? nextIndex() : state.cue;
+  const c = CUES[i];
+  $('songs-h').textContent = state.cue == null ? 'Lagu acara pertama' : 'Lagu dalam acara ini';
+  const ul = $('songList');
+  if (c.silent){ ul.innerHTML = '<li class="empty">Acara ini tiada lagu.</li>'; return; }
+  let html = songs[i].map((s,k) => {
+    const playing = i === state.cue && k === state.idx && state.playing;
+    return `<li><button type="button" class="song ${playing ? 'is-playing' : ''}" data-c="${i}" data-k="${k}">
+      <span class="i">${playing ? ICON_SPEAKER.replace('class="ico"','') : (k+1)}</span>
+      <span>${esc(s.title)}${playing ? '<span class="sr-only"> (sedang main)</span>' : ''}</span></button></li>`;
+  }).join('');
+  html += missingNames[i].map(n => `<li class="missing">Fail tiada dalam folder lagu: ${esc(n)}</li>`).join('');
+  if (!html) html = probesLeft > 0 ? '<li class="empty">Memuatkan lagu…</li>'
+    : `<li class="empty">Belum ada lagu untuk acara ini. Sepatutnya: ${esc(c.expect.join('; '))}.</li>`;
+  ul.innerHTML = html;
+}
+$('songList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-c]'); if (!b) return;
+  const c = +b.dataset.c, k = +b.dataset.k;
+  if (c === state.cue && state.playing){ fadeOutAndPause(deck(), 800); active = 1 - active; state.idx = k; state.playing = true; startSong(deck(), FADE_IN); renderAll(); }
+  else playCue(c, k);
+});
+
+function renderNow(){
+  showStage();
+  const song = $('nowSong'); song.classList.remove('bad');
+  $('silentNote').hidden = true;
+  if (state.cue == null){
+    const total = uniqueSongs().length;
+    $('nowState').textContent = probesLeft > 0 ? 'Memuatkan lagu…' : (total ? total + ' lagu sedia' : 'Tiada lagu dijumpai');
+    $('nowCue').textContent = 'Belum mula';
+    song.textContent = total || probesLeft > 0 ? 'Tekan butang hijau bila tiba masa acara pertama.'
+      : 'Senarai lagu kosong atau folder lagu tiada. Lihat bahagian "Lagu tidak keluar?" di bawah.';
+    if (!total && probesLeft === 0) song.classList.add('bad');
+  } else {
+    const c = CUES[state.cue];
+    $('nowCue').innerHTML = `<span class="num">${state.cue}</span>${esc(c.title)}`;
+    if (c.silent){
+      $('nowState').textContent = 'Senyap';
+      song.textContent = 'Tiada lagu untuk acara ini.';
+      $('silentNote').hidden = false; $('silentText').textContent = c.silentText;
+    } else if (!songs[state.cue].length){
+      $('nowState').textContent = 'Tiada lagu';
+      song.textContent = 'Fail lagu untuk acara ini tiada. Babah boleh tekan acara lain.';
+      song.classList.add('bad');
+    } else {
+      const s = cur();
+      $('nowState').textContent = state.playing ? 'Sedang main · lagu ' + (state.idx+1) + ' daripada ' + songs[state.cue].length : 'Dijeda';
+      song.textContent = s.title;
+    }
+  }
+  const canPlay = !!cur() && state.cue != null && !CUES[state.cue].silent;
+  $('btnPause').disabled = !canPlay;
+  $('btnSkip').disabled = !canPlay || songs[state.cue].length < 2;
+  $('pauseLabel').textContent = state.playing ? 'Jeda' : 'Sambung';
+  $('icoPause').innerHTML = state.playing ? '<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>'
+    : '<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/>';
+
+  const n = nextIndex(), nb = $('btnNext');
+  if (n >= CUES.length){
+    nb.disabled = true; nb.classList.remove('silent');
+    $('nextK').textContent = 'Acara terakhir';
+    $('nextTitle').textContent = 'Biarkan lagu berulang';
+    $('nextWhen').textContent = 'Lagu sesi bergambar terus berulang hingga majlis bersurai.';
+  } else {
+    nb.disabled = false;
+    nb.classList.toggle('silent', !!CUES[n].silent);
+    $('nextK').textContent = state.cue == null ? 'Mula majlis' : (CUES[n].silent ? 'Seterusnya: muzik berhenti' : 'Seterusnya');
+    $('nextTitle').textContent = n + '  ' + CUES[n].title;
+    $('nextWhen').textContent = CUES[n].hint;
+  }
+  renderCues(); renderSongList();
+}
+function renderAll(){
+  applyFallbacks();
+  const um = $('unmatched');
+  if (unmatched.length){
+    um.hidden = false;
+    um.innerHTML = 'Fail ini tidak dimasukkan kerana namanya tidak bermula dengan nombor acara (contoh <code>4a Satu Shaf.mp4</code>): ' + unmatched.map(n => `<code>${esc(n)}</code>`).join(', ');
+  } else um.hidden = true;
+  renderNow();
+}
+
+setInterval(() => {
+  const el = deck().el, d = el.duration, t = el.currentTime, on = state.cue != null && !CUES[state.cue].silent;
+  $('prog').style.width = (on && isFinite(d) && d > 0 ? t/d*100 : 0) + '%';
+  $('tCur').textContent = fmt(on ? t : 0);
+  $('tDur').textContent = fmt(on ? d : 0);
+}, 250);
+
+/* ---------- offline: keep every song on this device (only when opened from the website) ---------- */
+const CACHE = 'lagu-persandingan-v1';
+const ASET = ['bunga-atas.webp','bunga-kiri.webp','bunga-kanan.webp','cinzel-latin-500-normal.woff2','cinzel-latin-700-normal.woff2','cormorant-garamond-latin-500-normal.woff2','cormorant-garamond-latin-600-normal.woff2','cormorant-garamond-latin-700-normal.woff2','great-vibes-latin-400-normal.woff2'].map(f => './aset/' + f);
+const canOffline = 'serviceWorker' in navigator && 'caches' in window && location.protocol.startsWith('http');
+const absUrl = s => new URL(s.url, location.href).href;
+const mb = n => Math.round(n / 1048576) + ' MB';
+async function checkSaved(){
+  if (!canOffline || source !== 'auto' || probesLeft > 0) return;
+  const list = uniqueSongs(); if (!list.length) return;
+  const c = await caches.open(CACHE);
+  let saved = 0;
+  for (const s of list) if (await c.match(absUrl(s))) saved++;
+  const all = saved === list.length;
+  $('simpan').hidden = false;
+  const chip = $('offlineChip'); chip.hidden = false;
+  chip.className = 'chip ' + (all ? 'ok' : 'warn');
+  chip.textContent = all ? 'Sedia tanpa internet' : 'Belum disimpan';
+  $('btnSave').textContent = all ? 'Simpan semula' : 'Simpan semua lagu';
+  const msg = $('saveMsg');
+  msg.className = 'msg ' + (all ? 'ok' : '');
+  msg.textContent = all ? `Semua ${list.length} lagu sudah disimpan dalam peranti ini.` : `${saved} daripada ${list.length} lagu disimpan.`;
+}
+async function saveAll(){
+  const list = uniqueSongs(); if (!list.length) return;
+  const btn = $('btnSave'), msg = $('saveMsg');
+  btn.disabled = true; $('saveBar').hidden = false; msg.className = 'msg';
+  try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch(_){}
+  const c = await caches.open(CACHE);
+  let done = 0, failed = 0, bytes = 0;
+  for (const s of list){
+    msg.textContent = `Menyimpan lagu ${done+1} daripada ${list.length} (${mb(bytes)} setakat ini). Jangan tutup page ini.`;
+    try {
+      const r = await fetch(absUrl(s), { cache:'reload' });
+      if (!r.ok) throw new Error(r.status);
+      const blob = await r.blob(); bytes += blob.size;
+      await c.put(absUrl(s), new Response(blob, { headers:{ 'Content-Type': r.headers.get('Content-Type') || 'video/mp4', 'Content-Length': String(blob.size) } }));
+    } catch(e){ failed++; }
+    done++; $('saveProg').style.width = (done / list.length * 100) + '%';
+  }
+  await c.addAll(['./', './index.html', './lagu/senarai.js', ...ASET]).catch(()=>{});
+  btn.disabled = false; $('saveBar').hidden = true;
+  await checkSaved();
+  if (failed){ msg.className = 'msg err'; msg.textContent = `${failed} lagu gagal disimpan, mungkin internet terputus. Tekan butang sekali lagi.`; }
+}
+if (canOffline){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  $('btnSave').onclick = () => saveAll();
+}
+
+loadAuto();
+renderAll();
+</script>
+</body>
+</html>
